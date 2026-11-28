@@ -14,6 +14,8 @@ namespace RimWorks.Pickle.Runtime;
 /// constructor installs the context that puts every other await continuation in that queue.
 /// </summary>
 public class PickleDriver {
+  private const float ScreenshotTimeoutSeconds = 10f;
+
   private static PickleDriver? instance;
 
   private readonly ConcurrentQueue<Action> mainThreadQueue = new();
@@ -149,24 +151,11 @@ public class PickleDriver {
 
   /// <summary>Captures a full resolution PNG at the end of the current frame.</summary>
   /// <param name="filePath">The path to write the screenshot to.</param>
-  /// <returns>A wait that completes once the file is written.</returns>
+  /// <returns>A wait that completes once the host reports the file written, or faults with a <see cref="TimeoutException"/>.</returns>
   public PickleWait CaptureScreenshot(string filePath) {
-    PendingWait wait = new PendingWait(PendingWaitKind.Frames) {
-      TargetFrame = frameCounter,
-      Scope = null,
-    };
-    lock (waitsGate) {
-      pendingWaits.Add(wait);
-    }
-
-    HostRegistry.Get<IScreenCapture>().CaptureScreenshot(filePath, () => {
-      lock (waitsGate) {
-        if (pendingWaits.Remove(wait)) {
-          Resolve(wait, null);
-        }
-      }
-    });
-    return new PickleWait(wait);
+    bool written = false;
+    HostRegistry.Get<IScreenCapture>().CaptureScreenshot(filePath, () => Volatile.Write(ref written, true));
+    return WaitUntil(() => Volatile.Read(ref written), ScreenshotTimeoutSeconds);
   }
 
   /// <summary>Captures a scaled down jpeg for the filmstrip without registering a wait.</summary>
