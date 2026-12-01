@@ -63,6 +63,20 @@ public class StepTableTests {
   }
 
   [Fact]
+  public void Resolve_RecordSaveStep_TakesTheSaveAndTheMod() {
+    StepTable table = new StepTable();
+    table.Add(new StepDefinition("the save {string} is loaded", StepKind.Given, "Test", new[] { typeof(string) }));
+    table.Add(new StepDefinition("I record the save {string} for the mod {string}", StepKind.When, "Test", new[] { typeof(string), typeof(string) }));
+
+    StepResolution resolution = table.Resolve("I record the save \"multi-planet\" for the mod \"Interstellar Framework\"");
+
+    MatchedStep matched = Assert.IsType<MatchedStep>(resolution);
+    Assert.Equal(2, matched.Args.Count);
+    Assert.Equal("multi-planet", matched.Args[0]);
+    Assert.Equal("Interstellar Framework", matched.Args[1]);
+  }
+
+  [Fact]
   public void Resolve_RegexFallback() {
     StepTable table = new StepTable();
     StepDefinition def = new StepDefinition("^I wait (\\d+) ticks$", StepKind.When, "Test", new[] { typeof(int) });

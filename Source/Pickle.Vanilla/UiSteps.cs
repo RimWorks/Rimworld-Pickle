@@ -317,6 +317,19 @@ public class UiSteps {
         $"expected no errors logged; got {LogWatch.ErrorCount}: {string.Join(" | ", LogWatch.ErrorsSinceArmed)}");
   }
 
+  /// <summary>Asserts no error was logged before Pickle's first scenario of the process. It reads what
+  /// RimLogging saw, so an error that never went through RimLogging or Verse.Log is not counted.</summary>
+  /// <param name="ctx">The scenario's context, for assertions, requirements, and waits.</param>
+  [Then("no errors were logged while the game started")]
+  public void AssertNoBootErrorsLogged(PickleContext ctx) {
+    int total = LogWatch.BootErrorTotal;
+    IReadOnlyList<string> errors = LogWatch.BootErrors;
+    string shown = total > errors.Count ? $", the first {errors.Count} shown" : string.Empty;
+    ctx.Assert(
+        total == 0,
+        $"expected no errors logged while the game started; got {total}{shown}: {string.Join(" | ", errors)}");
+  }
+
   /// <summary>Asserts at least one warning matching a substring was logged.</summary>
   /// <param name="ctx">The scenario's context, for assertions, requirements, and waits.</param>
   /// <param name="substring">The substring to look for, case insensitive.</param>

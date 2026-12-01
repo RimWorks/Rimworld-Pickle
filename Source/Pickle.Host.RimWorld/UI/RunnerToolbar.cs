@@ -52,7 +52,7 @@ public static class RunnerToolbar {
             ? $"{window.Controller.FailedResultsCount} failed"
             : $"All {window.Controller.TotalScenarioCount}";
     GUI.enabled = idle;
-    if (Widgets.ButtonText(scope, scopeLabel)) {
+    if (Controls.Button(scope, scopeLabel)) {
       List<FloatMenuOption> options = [];
       foreach ((string key, string label) in new[] {
           ("all", $"All {window.Controller.TotalScenarioCount}"), ("selected", $"{window.Controller.SelectedScenarioCount} selected"), ("failed", $"{window.Controller.FailedResultsCount} failed") }) {
@@ -69,18 +69,18 @@ public static class RunnerToolbar {
     Rect mode = new Rect(scope.xMax + 64f, y, 112f, ButtonHeight);
     DrawModeToggle(mode);
     Rect settings = new Rect(mode.xMax + 10f, y, 88f, ButtonHeight);
-    if (Widgets.ButtonText(settings, "Options")) {
+    if (Controls.Button(settings, "Options")) {
       OpenOptions(window);
     }
 
     float bulkY = rect.width < 760f ? y + 34f : y;
     float bulkX = rect.xMax - 258f;
     Label(new Rect(bulkX, bulkY, 100f, ButtonHeight), $"{window.Controller.SelectedScenarioCount} selected", RunnerStatusColors.Muted, GameFont.Tiny);
-    if (Widgets.ButtonText(new Rect(bulkX + 106f, bulkY, 70f, ButtonHeight), $"All {window.Controller.TotalScenarioCount}")) {
+    if (Controls.Button(new Rect(bulkX + 106f, bulkY, 70f, ButtonHeight), $"All {window.Controller.TotalScenarioCount}")) {
       _ = RunnerCommands.SelectAll(true);
     }
 
-    if (Widgets.ButtonText(new Rect(bulkX + 182f, bulkY, 70f, ButtonHeight), "Clear all")) {
+    if (Controls.Button(new Rect(bulkX + 182f, bulkY, 70f, ButtonHeight), "Clear all")) {
       _ = RunnerCommands.SelectAll(false);
     }
 
@@ -116,7 +116,7 @@ public static class RunnerToolbar {
     Label(new Rect(rect.x, rect.y + 38f, rect.width, 24f), window.Controller.LastRunAt?.ToString("g") ?? "No completed run yet.", RunnerStatusColors.Muted, GameFont.Small);
     string report = Path.Combine(ScreenshotCapture.ReportRoot(), "report.html");
     GUI.enabled = File.Exists(report);
-    if (Widgets.ButtonText(new Rect(rect.x, rect.y + 76f, 140f, 30f), "Pickle_OpenReport".Translate())) {
+    if (Controls.Button(new Rect(rect.x, rect.y + 76f, 140f, 30f), "Pickle_OpenReport".Translate())) {
       Application.OpenURL(new System.Uri(report).AbsoluteUri);
     }
 
@@ -190,7 +190,7 @@ public static class RunnerToolbar {
   private static void FollowToggle(Rect rect, RunnerWindow window) {
     GUI.enabled = window.Controller.IsRunning;
     bool follow = window.Controller.FollowRun;
-    Widgets.CheckboxLabeled(rect, "Follow run", ref follow);
+    Controls.Checkbox(rect, "Follow run", ref follow);
     if (follow != window.Controller.FollowRun) {
       window.Controller.FollowRun = follow;
       window.Controller.PublishSnapshot();
@@ -263,7 +263,7 @@ public static class RunnerToolbar {
 
   private static bool IconButton(Rect rect, string icon, string tooltip, Color color) {
     TooltipHandler.TipRegion(rect, tooltip);
-    bool clicked = Widgets.ButtonText(rect, string.Empty);
+    bool clicked = Controls.Button(rect, string.Empty);
     Texture2D texture = icon == "abort" ? TexButton.Stop : icon == "pause" ? TexButton.SpeedButtonTextures[0] : TexButton.Play;
     GUI.color = GUI.enabled ? color : new Color(color.r, color.g, color.b, 0.35f);
     GUI.DrawTexture(rect.ContractedBy(6f), texture, ScaleMode.ScaleToFit);
@@ -319,7 +319,7 @@ public static class RunnerToolbar {
     Text.Anchor = TextAnchor.UpperLeft;
     GUI.color = previous;
 
-    if (Widgets.ButtonInvisible(rect)) {
+    if (Controls.Invisible(rect)) {
       PickleRunMode.Current = mode;
       RunController.Instance.PublishSnapshot();
     }

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using RimWorks.Pickle.Core.Discovery;
 using RimWorks.Pickle.Fixtures;
@@ -10,8 +9,8 @@ namespace RimWorks.Pickle;
 
 /// <summary>Finds which loaded mods ship a Pickle suite and logs what each one found.</summary>
 public static class SuiteScanner {
-  /// <summary>Probes every running mod's root for a <c>Pickle</c> folder and resolves the suite
-  /// layout for the ones that have one.</summary>
+  /// <summary>Probes each load folder of every running mod for a <c>Pickle</c> folder and resolves
+  /// the suite layout for the mods that have one.</summary>
   /// <returns>One entry per mod that ships a suite.</returns>
   public static List<DiscoveredSuite> DiscoverSuites() {
     List<DiscoveredSuite> suites = [];
@@ -24,11 +23,13 @@ public static class SuiteScanner {
     foreach (RunningMod mod in modList!.RunningMods) {
       // Resolve only for a mod that ships a suite: the probe writes to test writability, and
       // every other mod would get an empty Pickle/Fixtures/ it never asked for.
-      if (!Directory.Exists(Path.Combine(mod.RootDir, "Pickle"))) {
+      List<string> pickleDirs = SuiteLayout.FromLoadFolders(mod.RootDir, mod.LoadFolders).PickleDirs();
+      if (pickleDirs.Count == 0) {
         continue;
       }
 
-      SuiteLayout layout = SuiteLayout.FromModRoot(mod.RootDir, FixtureDirectoryResolver.Resolve(mod.RootDir));
+      SuiteLayout layout = SuiteLayout.FromLoadFolders(
+          mod.RootDir, mod.LoadFolders, FixtureDirectoryResolver.Resolve(pickleDirs[0]));
       DiscoveredSuite? suite = SuiteProbe.Probe(mod.Name, layout);
 
       if (suite != null) {
@@ -43,7 +44,7 @@ public static class SuiteScanner {
   /// <param name="suites">The suites returned by <see cref="DiscoverSuites"/>.</param>
   public static void LogSuites(List<DiscoveredSuite> suites) {
     foreach (DiscoveredSuite suite in suites) {
-      string featureList = string.Join(", ", suite.FeatureFiles.Select(Path.GetFileName));
+      string featureList = string.Join(", ", suite.FeatureFiles.Select(suite.FeatureLabel));
       string featureCount = suite.FeatureFiles.Count == 1 ? "1 feature" : $"{suite.FeatureFiles.Count} features";
       int fixtureCount = suite.FixtureFiles.Count;
       int stepsCount = suite.StepsDlls.Count;

@@ -72,6 +72,43 @@ public class ScenarioFilterTests {
   }
 
   [Fact]
+  public void An_unmatched_filter_lists_a_load_folder_feature_with_its_folder() {
+    string modRoot = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid().ToString());
+    try {
+      string loadFolder = System.IO.Path.Combine(modRoot, "NoOdyssey");
+      string rootFeature = System.IO.Path.Combine(modRoot, SuiteLayout.DirectoryName, "Features", "boot.feature");
+      string folderFeature = System.IO.Path.Combine(loadFolder, SuiteLayout.DirectoryName, "Features", "boot.feature");
+      System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(rootFeature)!);
+      System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(folderFeature)!);
+      System.IO.File.WriteAllText(rootFeature, string.Empty);
+      System.IO.File.WriteAllText(folderFeature, string.Empty);
+
+      DiscoveredSuite suite = SuiteProbe.Probe("MyMod", SuiteLayout.FromLoadFolders(modRoot, [loadFolder, modRoot]))!;
+      List<(DiscoveredSuite Suite, FeaturePlan Plan)> features = [
+        (suite, new FeaturePlan("boot", new TagSet([]), [Scenario("boots", 3)], folderFeature)),
+        (suite, new FeaturePlan("boot", new TagSet([]), [Scenario("boots", 3)], rootFeature)),
+      ];
+
+      InvalidOperationException ex = Assert.Throws<InvalidOperationException>(
+          () => ScenarioFilter.FilterFeatures(features, "rings"));
+
+      Assert.Contains("2 features in MyMod: NoOdyssey/boot.feature, boot.feature", ex.Message, StringComparison.Ordinal);
+    } finally {
+      System.IO.Directory.Delete(modRoot, true);
+    }
+  }
+
+  [Fact]
+  public void A_folder_and_file_term_matches_the_feature_in_that_load_folder() {
+    const string inFolder = "/mods/MyMod/NoOdyssey/Pickle/Features/boot.feature";
+    const string inRoot = "/mods/MyMod/Pickle/Features/boot.feature";
+
+    Assert.True(ScenarioFilter.Matches("MyMod", inFolder, Scenario("boots", 3), "NoOdyssey/boot.feature"));
+    Assert.True(ScenarioFilter.Matches("MyMod", inFolder, Scenario("boots", 3), "NoOdyssey/boot.feature:3"));
+    Assert.False(ScenarioFilter.Matches("MyMod", inRoot, Scenario("boots", 3), "NoOdyssey/boot.feature"));
+  }
+
+  [Fact]
   public void An_empty_filter_keeps_every_feature() {
     Assert.Equal(2, ScenarioFilter.FilterFeatures(Features(), null).Count);
     Assert.Equal(2, ScenarioFilter.FilterFeatures(Features(), string.Empty).Count);

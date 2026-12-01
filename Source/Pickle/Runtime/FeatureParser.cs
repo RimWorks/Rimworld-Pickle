@@ -20,7 +20,7 @@ public static class FeatureParser {
 
     foreach (DiscoveredSuite suite in suites) {
       foreach (string featureFile in suite.FeatureFiles) {
-        FeaturePlan? plan = ParseOne(featureFile);
+        FeaturePlan? plan = ParseOne(featureFile, suite.FeatureLabel(featureFile));
         if (plan != null) {
           parsed.Add((suite, plan));
         }
@@ -81,9 +81,7 @@ public static class FeatureParser {
     return string.Join("\n", lines);
   }
 
-  private static FeaturePlan? ParseOne(string featureFile) {
-    string fileName = Path.GetFileName(featureFile);
-
+  private static FeaturePlan? ParseOne(string featureFile, string fileName) {
     try {
       Parser parser = new Parser();
       using StringReader reader = new StringReader(File.ReadAllText(featureFile));

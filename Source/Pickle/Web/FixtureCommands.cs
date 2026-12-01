@@ -60,7 +60,7 @@ public static class FixtureCommands {
 
     DiscoveredSuite suite = SuiteScanner.DiscoverSuites().FirstOrDefault(candidate => candidate.FixturesDir == suitePath)
         ?? throw new ArgumentException("Select a discovered mod.", nameof(suitePath));
-    string target = FixtureCatalog.PathForName(suite.WritableFixturesDir, name ?? string.Empty);
+    string target = FixtureCatalog.PathForName(suite.RecordDir, name ?? string.Empty);
     IsBusy = true;
     try {
       if (action == "save") {
@@ -75,7 +75,7 @@ public static class FixtureCommands {
         return;
       }
 
-      FixtureEntry entry = FixtureCatalog.Read(suite.FixturesDir, suite.WritableFixturesDir)
+      FixtureEntry entry = FixtureCatalog.Read(suite.FixtureDirs, suite.WritableFixturesDir)
           .FirstOrDefault(candidate => !candidate.IsShadowed && candidate.Name == name)
           ?? throw new FileNotFoundException("The fixture no longer exists. Refresh the list.");
       switch (action) {
@@ -104,7 +104,7 @@ public static class FixtureCommands {
   private static string BuildCatalog() {
     List<string> groups = [];
     foreach (DiscoveredSuite suite in SuiteScanner.DiscoverSuites()) {
-      IEnumerable<string> fixtures = FixtureCatalog.Read(suite.FixturesDir, suite.WritableFixturesDir)
+      IEnumerable<string> fixtures = FixtureCatalog.Read(suite.FixtureDirs, suite.WritableFixturesDir)
           .Where(entry => !entry.IsShadowed).Select(entry => {
             FixtureHeader header = FixtureHeader.Read(entry.FullPath);
             return "{\"name\":" + Json.Quote(entry.Name)
@@ -117,7 +117,7 @@ public static class FixtureCommands {
                 + ",\"scenarioName\":" + Json.Quote(header.ScenarioName) + "}";
           });
       groups.Add("{\"id\":" + Json.Quote(suite.FixturesDir) + ",\"mod\":" + Json.Quote(suite.ModName)
-          + ",\"directory\":" + Json.Quote(suite.WritableFixturesDir) + ",\"fixtures\":" + Json.Array(fixtures) + "}");
+          + ",\"directory\":" + Json.Quote(suite.RecordDir) + ",\"fixtures\":" + Json.Array(fixtures) + "}");
     }
 
     bool canSave = HostRegistry.TryGet(out IGameState? state) && HostRegistry.TryGet<ISaveGames>(out _) && state!.IsInPlay;

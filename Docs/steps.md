@@ -75,6 +75,7 @@ that switches language cannot also use a fixture, and cannot be tagged `@same-wo
 | --- | --- |
 | `the save {string} is loaded` | Loads a fixture from any mod's `Pickle/Fixtures/`. Tag the scenario `@same-world` to reuse the world the previous scenario left |
 | `the save file {string} is loaded` | Loads a save file instead of a shipped fixture. Pickle reads a bare name from the saved games folder, uses a rooted path as written, and adds `.rws` when you leave it off. Use it to load a file the scenario wrote with `I save and reload as {string}` |
+| `I record the save {string} for the mod {string}` | Writes the running game as a fixture of that name into the folder it loads from, the same way **Save fixture** does. Replaces a recorded save of that name. Logs the full path it wrote. Takes the mod's name or packageId. Fails, listing the mods that have a suite, when the mod is not loaded or has no suite. See [authoring](authoring.md#where-pickle-writes-a-recorded-fixture) |
 
 Most scenarios start here. Loading a save reloads the Unity scene, so read game state
 again afterwards.
@@ -594,6 +595,7 @@ into a tile, so Pickle scans the grid for the closest one.
 | `I open the {string} inspect tab` | Opens an inspect tab on the selected thing. Names the tab by its type name or its label key |
 | `the {string} inspect tab is open` | Checks which inspect tab the pane has open |
 | `no errors were logged` | Fails if the game logged an error during the scenario |
+| `no errors were logged while the game started` | Fails if the game logged an error before Pickle ran its first scenario of the process, and lists each one. Pickle keeps that list for the life of the process, so a scenario that runs later reads the same list. It skips the engine noise `no errors were logged` skips. It reads each error from the start of the process, including one logged before Pickle loaded. It reads only errors that go through the game's log, so it misses text a mod writes straight to stdout. The game keeps its last 1000 messages until RimLogging starts, and the step cannot read an older one. The game also folds a repeated message into one entry. An error still waiting in RimLogging's background queue when the first scenario starts counts for that scenario instead. The failure lists the first 50 errors and gives the full count |
 | `a warning matching {string} was logged` | Checks at least one warning contains the text |
 | `no warning matching {string} was logged` | Checks no warning contains the text |
 | `{int} warnings matching {string} were logged` | Checks an exact count, for a step that should warn once and not twice |

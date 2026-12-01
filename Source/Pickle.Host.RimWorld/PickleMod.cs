@@ -28,8 +28,6 @@ public class PickleMod : Mod {
     HostRegistry.Register<IWindowGuard>(new WindowGuard());
     SuiteRunner.RegisterStepAssembly(typeof(PickleMod).Assembly);
 
-    // Before anything else logs: LogWatch is fed from this sink now, so an error raised
-    // during startup is only recorded once the sink is registered.
     Logging.RegisterSink(new PickleLogSink());
 
     Log.InfoTo(PickleLog.Channel, "loaded");

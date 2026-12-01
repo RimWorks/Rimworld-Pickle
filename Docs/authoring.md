@@ -138,11 +138,29 @@ fixtures for the state they capture, not for the test that uses them.
 To make a fixture, play until the game is in the state you want. Then open the runner
 and select **Save fixture**. Pick the target mod and a name.
 
+A scenario can record a fixture too:
+
+```gherkin
+When I record the save "colony-with-lab" for the mod "My Mod"
+```
+
+The step writes the running game as a save of that name. It uses the same code as
+**Save fixture**, and writes to the folder from
+[Where Pickle writes a recorded fixture](#where-pickle-writes-a-recorded-fixture). It replaces
+a recorded save of the same name, and logs the full path it wrote. Give the mod by its name or its packageId. The mod has to be
+loaded and have a Pickle suite. When it does not, the step fails and lists the mods that do.
+
+A scenario can build a state and record it in one run, so nothing else changes the game in
+between. A later scenario then loads it with `the save "colony-with-lab" is loaded`.
+
 To see the fixtures you already have, select **Fixtures**. The list groups them by the mod
 that owns them. Each row gives you the size, the date, and the scenario and game version
 from the file itself. From there you can load a fixture, rename it, or delete it. Loading one
 takes the same path as the `Given the save ... is loaded` step. Check what a recording
 holds without writing a scenario for it first.
+
+A copy that another copy of the same name hides stays in the list, marked hidden. The row
+names the folder of the copy that loads in its place.
 
 ### Where Pickle writes a recorded fixture
 
@@ -155,17 +173,72 @@ Pickle tests the mod directory at startup and picks a location from the result:
 | Situation | Location |
 |---|---|
 | `-pickle-fixtures-dir=<path>` given | `<path>/<mod folder name>/` |
-| Mod directory is writable | The mod's own `Pickle/Fixtures/`, unchanged |
+| Mod directory is writable | `Pickle/Fixtures/` of the top priority loaded folder that has a `Pickle/` folder. A folder listed later in `loadFolders.xml` has higher priority |
 | Mod directory is not writable | `<save data folder>/PickleFixtures/<mod folder name>/`, and Pickle logs it |
 
-When the fallback is in use, Pickle scans that directory and the mod's own
-`Pickle/Fixtures/`. A fixture then works as soon as you record it. If both hold the same name
-the recorded one wins, because re-recording is how you replace a fixture. Pickle logs a
+When the fallback is in use, Pickle scans that directory and the `Pickle/Fixtures/` of each
+folder the game loaded for the mod. A fixture then works as soon as you record it. If a
+recorded save and a committed save have the same name, the recorded one wins, in any folder.
+Re-recording is how you replace a fixture. Pickle logs a
 warning naming both paths, since a stale recording that beats the committed copy passes on
 your machine and fails in CI.
 
 Copy the file into `Pickle/Fixtures/` and commit it when you are happy with it. That is
 where it belongs long term, and it is the copy other people get.
+
+### Features and fixtures in load folders
+
+A mod can put `Pickle/Features/` and `Pickle/Fixtures/` in any folder the game loads for it.
+The game picks those folders from the mod's `loadFolders.xml`, or from its version folders when
+the mod has no such file. Pickle reads the list the game built and does not parse the file
+itself. A folder the game did not load adds nothing. Pickle always reads the mod root too. When
+the game's list leaves the root out, Pickle reads it last, below every other folder. A mod with
+one `Pickle/` folder at its root works whatever its `loadFolders.xml` lists.
+
+The features of every loaded folder add up to one suite for the mod. The log line and the
+runner show a feature from the root by its filename. They show a feature from another folder
+as `<folder>/<file>`, for example `NoOdyssey/no-odyssey.feature`. Pickle reads
+`Pickle/Assemblies/` from the mod root alone, so keep your steps assembly there.
+
+When two loaded folders hold a save of the same name, the folder listed later in
+`loadFolders.xml` wins. A save recorded outside the mod folder still loads in place of both.
+When the mod folder is writable, Pickle records to the top priority folder that has a `Pickle/` folder, so the new
+save loads. See [Where Pickle writes a recorded fixture](#where-pickle-writes-a-recorded-fixture).
+
+For example, this mod has a folder the game loads only when Odyssey is off:
+
+```xml
+<loadFolders>
+  <v1.6>
+    <li>/</li>
+    <li>1.6</li>
+    <li IfModNotActive="ludeon.rimworld.odyssey">NoOdyssey</li>
+  </v1.6>
+</loadFolders>
+```
+
+It ships `test-colony.rws` twice:
+
+```
+MyMod/
+  Pickle/
+    Fixtures/
+      test-colony.rws        saved with Odyssey
+  NoOdyssey/
+    Pickle/
+      Features/
+        no-odyssey.feature
+      Fixtures/
+        test-colony.rws      saved without Odyssey
+```
+
+| Odyssey | Folders the game loads | `the save "test-colony" is loaded` reads |
+| --- | --- | --- |
+| Loaded | `/`, `1.6` | `Pickle/Fixtures/test-colony.rws` |
+| Not loaded | `/`, `1.6`, `NoOdyssey` | `NoOdyssey/Pickle/Fixtures/test-colony.rws` |
+
+The suite also has `no-odyssey.feature` only when Odyssey is not loaded. A scenario in the root
+`Pickle/Features/` loads the right save in both games without a change.
 
 ### A quickstart instead of a save
 

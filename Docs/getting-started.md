@@ -20,6 +20,10 @@ MyMod/
       test-colony.rws
 ```
 
+`Pickle/Features/` and `Pickle/Fixtures/` can also sit in any folder the game loads for your
+mod, and `Pickle/Assemblies/` stays at the root. See
+[load folders](authoring.md#features-and-fixtures-in-load-folders).
+
 Your mod assembly stays clean. Nothing in `Assemblies/` references Pickle, so the mod
 runs normally for players who never install Pickle.
 

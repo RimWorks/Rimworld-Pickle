@@ -32,7 +32,7 @@ public class RunnerTagMenu : PickleWindow {
     Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 48f), "Click for one tag. Shift-click to add or remove tags. Matches scenarios carrying every selected tag, and replaces scenario selection.");
     Text.Font = GameFont.Small;
     GUI.enabled = !owner.Controller.IsRunning && !Web.FixtureCommands.IsBusy;
-    Widgets.CheckboxLabeled(new Rect(inRect.x, inRect.y + 52f, inRect.width, 28f), "Select multiple tags", ref multiple);
+    Controls.Checkbox(new Rect(inRect.x, inRect.y + 52f, inRect.width, 28f), "Select multiple tags", ref multiple);
     List<string> tags = [.. owner.Controller.AllTags];
     Rect list = new Rect(inRect.x, inRect.y + 88f, inRect.width, inRect.height - 126f);
     Rect content = new Rect(0f, 0f, list.width - 18f, tags.Count * 34f);
@@ -43,7 +43,7 @@ public class RunnerTagMenu : PickleWindow {
       bool additive = multiple || Event.current.shift;
       GUI.color = owner.Controller.ActiveTagFilters.Contains(tag) ? RunnerStatusColors.Accent : Color.white;
       TooltipHandler.TipRegion(row, tag);
-      if (Widgets.ButtonText(row, tag.Truncate(row.width - 16f))) {
+      if (Controls.Button(row, tag.Truncate(row.width - 16f))) {
         owner.Controller.SetFilter(tag: tag, additive: additive);
         if (!additive) {
           Close();
@@ -56,7 +56,7 @@ public class RunnerTagMenu : PickleWindow {
 
     Widgets.EndScrollView();
     GUI.enabled = GUI.enabled && owner.Controller.ActiveTagFilters.Count > 0;
-    if (Widgets.ButtonText(new Rect(inRect.x, inRect.yMax - 30f, inRect.width, 30f), "Clear tag filters")) {
+    if (Controls.Button(new Rect(inRect.x, inRect.yMax - 30f, inRect.width, 30f), "Clear tag filters")) {
       owner.Controller.SetFilter(clearTags: true);
     }
 

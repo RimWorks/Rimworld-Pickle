@@ -103,7 +103,7 @@ public static class RunnerDetailView {
       Label("This scenario is hidden by the current filters.", width, ref y, GameFont.Small, RunnerStatusColors.Keyword, draw);
     }
 
-    string location = $"{detail.Suite.ModName} / {Path.GetFileName(detail.Plan.SourcePath ?? detail.Plan.Name)}:{scenario.Line}";
+    string location = $"{detail.Suite.ModName} / {(detail.Plan.SourcePath == null ? detail.Plan.Name : detail.Suite.FeatureLabel(detail.Plan.SourcePath))}:{scenario.Line}";
     Label(location, width, ref y, GameFont.Tiny, RunnerStatusColors.Muted, draw);
     string? fixture = scenario.Steps.Select(step => FixtureStepPattern.Match(step.Text)).FirstOrDefault(match => match.Success)?.Groups[1].Value;
     if (fixture != null) {

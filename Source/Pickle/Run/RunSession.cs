@@ -38,12 +38,12 @@ public class RunSession {
 
   private readonly StepTable stepTable;
   private readonly PickleDriver driver;
-  private readonly IReadOnlyList<DiscoveredSuite> suites;
   private readonly List<Type> stepsTypes;
   private readonly int runSeed;
   private readonly int runRetries;
   private readonly Dictionary<Type, object> scenarioInstanceCache = new();
 
+  private IReadOnlyList<DiscoveredSuite> suites;
   private List<StepResult> currentStepResults = new();
   private string? currentLoadedFixture;
   private string? currentLoadedQuickstart;
@@ -724,6 +724,12 @@ public class RunSession {
         new Func<PickleContext, string, Task>(LoadSaveFileStep));
 
     AddEngineStep(
+        "I record the save {string} for the mod {string}",
+        StepKind.When,
+        [typeof(string), typeof(string)],
+        new Func<PickleContext, string, string, Task>(RecordSaveStep));
+
+    AddEngineStep(
         "I save and reload",
         StepKind.When,
         [],
@@ -783,6 +789,33 @@ public class RunSession {
     currentLoadedFixture = fixtureName;
     currentLoadedQuickstart = null;
     LogWatch.ArmAfterLoad();
+  }
+
+  private Task RecordSaveStep(PickleContext ctx, string fixtureName, string modName) {
+    int? index = ModLookup.IndexOf(modName);
+    string? mod = index == null ? null : HostRegistry.Get<IModList>().RunningMods[index.Value].Name;
+    DiscoveredSuite? suite = mod == null
+        ? null
+        : suites.FirstOrDefault(s => string.Equals(s.ModName, mod, StringComparison.OrdinalIgnoreCase));
+
+    if (suite == null) {
+      string loaded = suites.Count == 0 ? "none" : string.Join(", ", suites.Select(s => s.ModName));
+      string why = mod == null ? "is not loaded" : "has no Pickle suite";
+      throw new InvalidOperationException($"the mod '{modName}' {why}. mods with a suite: {loaded}");
+    }
+
+    if (!HostRegistry.Get<IGameState>().IsInPlay) {
+      throw new InvalidOperationException($"no game is running to record as '{fixtureName}'. load a save or a quickstart first");
+    }
+
+    string target = FixtureCatalog.PathForName(suite.RecordDir, fixtureName);
+    if (!HostRegistry.Get<ISaveGames>().SaveGame(target, overwrite: true)) {
+      throw new InvalidOperationException($"the save '{fixtureName}' was not written to {target}; the error is in the log above");
+    }
+
+    Log.InfoTo(PickleLog.Channel, "recorded the save {Name} to {Path}", [fixtureName, target]);
+    suites = SuiteScanner.DiscoverSuites();
+    return Task.CompletedTask;
   }
 
   private async Task LoadSaveFileStep(PickleContext ctx, string reference) {

@@ -17,6 +17,22 @@ public class SuiteLayoutTests {
   }
 
   [Fact]
+  public void RecordDir_WhenWritableIsALoadFolder_IsTheHighestPriorityFolder() {
+    string[] dirs = ["/m/NoOdyssey/Pickle/Fixtures", "/m/Pickle/Fixtures"];
+    DiscoveredSuite suite = new("M", "/m/Pickle/Fixtures", "/m/Pickle/Fixtures", [], [], [], [], dirs);
+
+    Assert.Equal("/m/NoOdyssey/Pickle/Fixtures", suite.RecordDir);
+  }
+
+  [Fact]
+  public void RecordDir_WhenWritableIsSeparate_IsTheWritableDir() {
+    string[] dirs = ["/m/Pickle/Fixtures"];
+    DiscoveredSuite suite = new("M", "/m/Pickle/Fixtures", "/data/M", [], [], [], [], dirs);
+
+    Assert.Equal("/data/M", suite.RecordDir);
+  }
+
+  [Fact]
   public void FromModRoot_UsesPathCombine() {
     string modRoot = "TestMod";
 
@@ -39,6 +55,53 @@ public class SuiteLayoutTests {
 
     Assert.Equal(Path.Combine("/mods/TestMod", SuiteLayout.DirectoryName, "Fixtures"), layout.FixturesDir);
     Assert.Equal(Path.Combine("/data/PickleFixtures", "TestMod"), layout.WritableFixturesDir);
+  }
+
+  [Fact]
+  public void FromModRoot_LoadsTheRootFolderAlone() {
+    SuiteLayout layout = SuiteLayout.FromModRoot("/mods/TestMod");
+
+    Assert.Equal(["/mods/TestMod"], layout.LoadFolders);
+  }
+
+  [Fact]
+  public void FromLoadFolders_KeepsTheGameOrderAndReadsAssembliesFromTheRoot() {
+    SuiteLayout layout = SuiteLayout.FromLoadFolders(
+        "/mods/TestMod", ["/mods/TestMod/NoOdyssey", "/mods/TestMod/1.7", "/mods/TestMod"], "/data/PickleFixtures");
+
+    Assert.Equal(["/mods/TestMod/NoOdyssey", "/mods/TestMod/1.7", "/mods/TestMod"], layout.LoadFolders);
+    Assert.Equal(Path.Combine("/mods/TestMod", SuiteLayout.DirectoryName, "Fixtures"), layout.FixturesDir);
+    Assert.Equal(Path.Combine("/mods/TestMod", SuiteLayout.DirectoryName, "Assemblies"), layout.AssembliesDir);
+    Assert.Equal(Path.Combine("/data/PickleFixtures", "TestMod"), layout.WritableFixturesDir);
+  }
+
+  [Fact]
+  public void FromLoadFolders_ListsAFolderTheGameNamesTwiceOnce() {
+    SuiteLayout layout = SuiteLayout.FromLoadFolders("/mods/TestMod", ["/mods/TestMod/1.7", "/mods/TestMod", "/mods/TestMod/1.7"]);
+
+    Assert.Equal(["/mods/TestMod/1.7", "/mods/TestMod"], layout.LoadFolders);
+  }
+
+  [Fact]
+  public void FromLoadFolders_WhenTheGameLeavesTheRootOut_ReadsItLast() {
+    SuiteLayout layout = SuiteLayout.FromLoadFolders("/mods/TestMod", ["/mods/TestMod/1.6", "/mods/TestMod/Common"]);
+
+    Assert.Equal(["/mods/TestMod/1.6", "/mods/TestMod/Common", "/mods/TestMod"], layout.LoadFolders);
+  }
+
+  [Fact]
+  public void FromLoadFolders_KeepsTheRootWhereTheGameListsIt() {
+    SuiteLayout layout = SuiteLayout.FromLoadFolders("/mods/TestMod", ["/mods/TestMod/1.6", "/mods/TestMod", "/mods/TestMod/Common"]);
+
+    Assert.Equal(["/mods/TestMod/1.6", "/mods/TestMod", "/mods/TestMod/Common"], layout.LoadFolders);
+  }
+
+  [Fact]
+  public void RecordDir_OnAWritableInstallWithNoRootPickleFolder_IsTheLoadFolderFixtures() {
+    string[] dirs = ["/m/NoOdyssey/Pickle/Fixtures"];
+    DiscoveredSuite suite = new("M", "/m/Pickle/Fixtures", "/m/Pickle/Fixtures", [], [], [], [], dirs);
+
+    Assert.Equal("/m/NoOdyssey/Pickle/Fixtures", suite.RecordDir);
   }
 
   [Fact]

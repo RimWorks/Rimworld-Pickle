@@ -10,7 +10,8 @@ internal sealed class ModList : IModList {
       List<ModContentPack> mods = LoadedModManager.RunningModsListForReading;
       List<RunningMod> running = new List<RunningMod>(mods.Count);
       foreach (ModContentPack mod in mods) {
-        running.Add(new RunningMod(mod.Name, mod.PackageId, mod.PackageIdPlayerFacing, mod.RootDir));
+        running.Add(new RunningMod(
+            mod.Name, mod.PackageId, mod.PackageIdPlayerFacing, mod.RootDir, mod.foldersToLoadDescendingOrder));
       }
 
       return running;

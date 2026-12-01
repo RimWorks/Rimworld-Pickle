@@ -161,4 +161,26 @@ public class FixtureResolverTests {
       Directory.Delete(tempDir, true);
     }
   }
+
+  [Fact]
+  public void Resolve_WithOneNameInTwoLoadFolders_ReturnsTheFirstFolderInTheGameOrder() {
+    string modRoot = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+    try {
+      string loadFolder = Path.Combine(modRoot, "NoOdyssey");
+      string rootFixtures = Path.Combine(modRoot, SuiteLayout.DirectoryName, "Fixtures");
+      string folderFixtures = Path.Combine(loadFolder, SuiteLayout.DirectoryName, "Fixtures");
+      Directory.CreateDirectory(rootFixtures);
+      Directory.CreateDirectory(folderFixtures);
+      File.WriteAllText(Path.Combine(rootFixtures, "sol.rws"), string.Empty);
+      File.WriteAllText(Path.Combine(folderFixtures, "sol.rws"), string.Empty);
+
+      DiscoveredSuite? suite = SuiteProbe.Probe("TestMod", SuiteLayout.FromLoadFolders(modRoot, [loadFolder, modRoot]));
+      FixtureResolution resolution = FixtureResolver.Resolve("sol", string.Empty, [suite!]);
+
+      Assert.Null(resolution.Error);
+      Assert.Equal(Path.Combine(folderFixtures, "sol.rws"), resolution.Fixture!.FullPath);
+    } finally {
+      Directory.Delete(modRoot, true);
+    }
+  }
 }

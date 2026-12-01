@@ -13,17 +13,28 @@ public static class SuiteProbe {
   /// <param name="layout">The folders to look under.</param>
   /// <returns>The discovered suite, or <c>null</c> when <paramref name="layout"/> has no Pickle directory.</returns>
   public static DiscoveredSuite? Probe(string modName, SuiteLayout layout) {
-    if (!Directory.Exists(layout.PickleDir)) {
+    List<string> pickleDirs = layout.PickleDirs();
+
+    if (pickleDirs.Count == 0) {
       return null;
     }
 
-    List<string> featureFiles = FindFiles(layout.FeaturesDir, "*.feature", SearchOption.AllDirectories);
+    Dictionary<string, string> featureLabels = [];
+    foreach (string pickleDir in pickleDirs) {
+      string prefix = LoadFolderPrefix(layout.ModRoot, Path.GetDirectoryName(pickleDir)!);
+      foreach (string feature in FindFiles(Path.Combine(pickleDir, "Features"), "*.feature", SearchOption.AllDirectories)) {
+        featureLabels[feature] = prefix + Path.GetFileName(feature);
+      }
+    }
+
+    List<string> featureFiles = [.. featureLabels.Keys.OrderBy(f => f)];
     List<string> stepsDlls = FindFiles(layout.AssembliesDir, "*.dll", SearchOption.TopDirectoryOnly);
 
-    List<FixtureEntry> fixtures = FixtureCatalog.Read(layout.FixturesDir, layout.WritableFixturesDir);
+    List<string> fixtureDirs = [.. pickleDirs.Select(dir => Path.Combine(dir, "Fixtures"))];
+    List<FixtureEntry> fixtures = FixtureCatalog.Read(fixtureDirs, layout.WritableFixturesDir);
     List<string> fixtureFiles = [.. fixtures.Where(f => !f.IsShadowed).Select(f => f.FullPath)];
     List<string> shadowed = [.. fixtures
-        .Where(f => f.ShadowedPath != null)
+        .Where(f => f.IsRecorded && f.ShadowedPath != null)
         .Select(f => $"{f.Name}: using {f.FullPath}, ignoring {f.ShadowedPath}")];
 
     return new DiscoveredSuite(
@@ -33,7 +44,23 @@ public static class SuiteProbe {
         featureFiles,
         fixtureFiles,
         shadowed,
-        stepsDlls);
+        stepsDlls,
+        fixtureDirs,
+        featureLabels);
+  }
+
+  private static string LoadFolderPrefix(string modRoot, string loadFolder) {
+    string root = modRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+    string folder = loadFolder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+    if (folder == root) {
+      return string.Empty;
+    }
+
+    string relative = folder.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal)
+        ? folder.Substring(root.Length + 1)
+        : folder;
+    return relative + "/";
   }
 
   private static List<string> FindFiles(string directory, string pattern, SearchOption option) {

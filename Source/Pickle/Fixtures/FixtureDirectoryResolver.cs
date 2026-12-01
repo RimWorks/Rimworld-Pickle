@@ -15,31 +15,29 @@ namespace RimWorks.Pickle.Fixtures;
 public static class FixtureDirectoryResolver {
   private const string ArgName = "-pickle-fixtures-dir";
 
-  private static readonly Dictionary<string, string?> ByModRoot = new(StringComparer.Ordinal);
+  private static readonly Dictionary<string, string?> ByPickleDir = new(StringComparer.Ordinal);
 
   /// <summary>
-  /// Null when the mod folders are writable, which leaves the committed layout alone.
+  /// Null when the mod's Pickle folder is writable, which leaves the committed layout alone.
   /// </summary>
-  /// <param name="modRoot">The mod folder to test. Probed and cached per root.</param>
-  /// <returns>The writable root, or null to write into each mod's own Pickle/Fixtures/.</returns>
-  public static string? Resolve(string modRoot) {
-    if (ByModRoot.TryGetValue(modRoot, out string? cached)) {
+  /// <param name="pickleDir">The Pickle folder a recorded fixture goes into. Probed and cached per folder.</param>
+  /// <returns>The writable root, or null to write into the mod's own Pickle/Fixtures/.</returns>
+  public static string? Resolve(string pickleDir) {
+    if (ByPickleDir.TryGetValue(pickleDir, out string? cached)) {
       return cached;
     }
 
-    string? answer = Compute(modRoot);
-    ByModRoot[modRoot] = answer;
+    string? answer = Compute(pickleDir);
+    ByPickleDir[pickleDir] = answer;
     return answer;
   }
 
-  // Per mod root, not once for the install: local Mods, the Workshop content directory and a
-  // container bind mount are three different filesystems with three different answers.
-  private static string? Compute(string modRoot) {
+  private static string? Compute(string pickleDir) {
     if (CommandLineFlags.TryGet(ArgName, out string explicitDir) && !string.IsNullOrEmpty(explicitDir)) {
       return explicitDir;
     }
 
-    if (IsWritable(Path.Combine(modRoot, "Pickle"))) {
+    if (IsWritable(pickleDir)) {
       return null;
     }
 
@@ -51,9 +49,9 @@ public static class FixtureDirectoryResolver {
     }
 
     Log.WarnTo(PickleLog.Channel,
-        "{ModRoot} is not writable, so its recorded fixtures go to {Fallback}. " +
-        "Copy one into the mod's Pickle/Fixtures/ and commit it when you are happy with it.",
-        [modRoot, fallback]);
+        "{PickleDir} is not writable, so its recorded fixtures go to {Fallback}. " +
+        "Copy one into its Fixtures/ and commit it when you are happy with it.",
+        [pickleDir, fallback]);
 
     return fallback;
   }

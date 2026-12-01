@@ -51,7 +51,7 @@
   <Pickle_SourceRecorded>only on this PC</Pickle_SourceRecorded>
   <Pickle_SourceCommitted>in the mod</Pickle_SourceCommitted>
   <Pickle_ShadowsCommitted>also in the mod, this copy wins</Pickle_ShadowsCommitted>
-  <Pickle_ShadowedPathTip>There is a second copy at {0}. Pickle ignores it while this one exists.</Pickle_ShadowedPathTip>
+  <Pickle_ShadowedPathTip>Also in the mod at: {0}. Pickle ignores those copies while this one exists.</Pickle_ShadowedPathTip>
   <Pickle_CommittedTip>In the mod: this file lives in the mod's Pickle/Fixtures/, so everyone who installs the mod gets it.</Pickle_CommittedTip>
   <Pickle_RecordedTip>Only on this PC: the mod folder was read-only, so Save fixture wrote here instead. Nobody who installs the mod gets this file, and CI never sees it. Copy it into the mod's Pickle/Fixtures/ and commit it to share it.</Pickle_RecordedTip>
   <Pickle_NoSuites>No mod ships a Pickle folder, so there is nowhere for a fixture to live.</Pickle_NoSuites>
@@ -62,6 +62,7 @@
   <Pickle_DeleteFixtureConfirm>Delete the fixture '{0}'? This removes {1}</Pickle_DeleteFixtureConfirm>
   <Pickle_FixtureRenameFailed>Pickle: could not rename '{0}', see log</Pickle_FixtureRenameFailed>
   <Pickle_FixtureDeleteFailed>Pickle: could not delete '{0}', see log</Pickle_FixtureDeleteFailed>
+  <Pickle_HiddenBy>Hidden by the copy in {0}</Pickle_HiddenBy>
   <Pickle_LoadFixtureFailed>Pickle: loading the fixture failed, see log</Pickle_LoadFixtureFailed>
 
   <!-- Dashboard and report, served to the browser from the active language -->

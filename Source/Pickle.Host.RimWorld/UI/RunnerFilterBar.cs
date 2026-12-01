@@ -69,7 +69,7 @@ public static class RunnerFilterBar {
     Rect tagRect = new Rect(modRect.xMax + 8f, searchRect.y, 144f, 30f);
     GUI.enabled = !window.Controller.IsRunning && !Web.FixtureCommands.IsBusy;
     string tagLabel = window.Controller.ActiveTagFilters.Count == 0 ? "Select by tag" : $"{window.Controller.ActiveTagFilters.Count} tags · match all";
-    if (Widgets.ButtonText(tagRect, tagLabel)) {
+    if (Controls.Button(tagRect, tagLabel)) {
       Find.WindowStack.Add(new RunnerTagMenu(window, GUIUtility.GUIToScreenPoint(new Vector2(tagRect.x, tagRect.yMax))));
     }
 
@@ -89,7 +89,7 @@ public static class RunnerFilterBar {
 
       Rect chip = new Rect(x, y + 2f, chipWidth, ChipHeight);
       TooltipHandler.TipRegion(chip, $"Remove {tag} tag");
-      if (Widgets.ButtonText(chip, (tag + ChipSuffix).Truncate(chipWidth))) {
+      if (Controls.Button(chip, (tag + ChipSuffix).Truncate(chipWidth))) {
         window.Controller.SetFilter(tag: tag, additive: true);
       }
 

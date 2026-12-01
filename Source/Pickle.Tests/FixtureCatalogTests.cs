@@ -82,6 +82,59 @@ public class FixtureCatalogTests {
   }
 
   [Fact]
+  public void Read_WithOneNameInTwoLoadFolders_LoadsTheFirstAndHidesTheOther() {
+    string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+    try {
+      string first = Path.Combine(tempDir, "NoOdyssey", "Pickle", "Fixtures");
+      string second = Path.Combine(tempDir, "Pickle", "Fixtures");
+      Directory.CreateDirectory(first);
+      Directory.CreateDirectory(second);
+      File.WriteAllText(Path.Combine(first, "multi-planet.rws"), string.Empty);
+      File.WriteAllText(Path.Combine(second, "multi-planet.rws"), string.Empty);
+
+      List<FixtureEntry> entries = FixtureCatalog.Read([first, second], second);
+
+      FixtureEntry live = entries.Single(e => !e.IsShadowed);
+      Assert.Equal(Path.Combine(first, "multi-planet.rws"), live.FullPath);
+      Assert.False(live.IsRecorded);
+      Assert.Equal([Path.Combine(second, "multi-planet.rws")], live.HiddenPaths);
+
+      FixtureEntry hidden = entries.Single(e => e.IsShadowed);
+      Assert.Equal(Path.Combine(second, "multi-planet.rws"), hidden.FullPath);
+      Assert.Equal(live.FullPath, hidden.HiddenBy);
+    } finally {
+      Directory.Delete(tempDir, true);
+    }
+  }
+
+  [Fact]
+  public void Read_WithARecordedCopy_HidesTheCommittedCopyInEveryLoadFolder() {
+    string tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+    try {
+      string first = Path.Combine(tempDir, "mod", "NoOdyssey", "Pickle", "Fixtures");
+      string second = Path.Combine(tempDir, "mod", "Pickle", "Fixtures");
+      string writable = Path.Combine(tempDir, "writable", "mod");
+      Directory.CreateDirectory(first);
+      Directory.CreateDirectory(second);
+      Directory.CreateDirectory(writable);
+      File.WriteAllText(Path.Combine(first, "multi-planet.rws"), string.Empty);
+      File.WriteAllText(Path.Combine(second, "multi-planet.rws"), string.Empty);
+      File.WriteAllText(Path.Combine(writable, "multi-planet.rws"), string.Empty);
+
+      List<FixtureEntry> entries = FixtureCatalog.Read([first, second], writable);
+
+      FixtureEntry live = entries.Single(e => !e.IsShadowed);
+      Assert.True(live.IsRecorded);
+      Assert.Equal(Path.Combine(writable, "multi-planet.rws"), live.FullPath);
+      Assert.Equal([Path.Combine(first, "multi-planet.rws"), Path.Combine(second, "multi-planet.rws")], live.HiddenPaths);
+      Assert.All(entries.Where(e => e.IsShadowed), e => Assert.Equal(live.FullPath, e.HiddenBy));
+      Assert.Equal(2, entries.Count(e => e.IsShadowed));
+    } finally {
+      Directory.Delete(tempDir, true);
+    }
+  }
+
+  [Fact]
   public void Read_WithNoDirectories_ReturnsNothing() {
     string missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
 

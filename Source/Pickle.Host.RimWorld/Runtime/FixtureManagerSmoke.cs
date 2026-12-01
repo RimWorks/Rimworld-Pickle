@@ -42,7 +42,7 @@ public static class FixtureManagerSmoke {
   private static async Task RunAsync(PickleDriver driver) {
     List<FixtureEntry> entries = [];
     foreach (DiscoveredSuite suite in SuiteScanner.DiscoverSuites()) {
-      entries.AddRange(FixtureCatalog.Read(suite.FixturesDir, suite.WritableFixturesDir));
+      entries.AddRange(FixtureCatalog.Read(suite.FixtureDirs, suite.WritableFixturesDir));
     }
 
     FixtureEntry? colony = entries.FirstOrDefault(e => e.Name == "test-colony");

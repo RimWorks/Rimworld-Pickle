@@ -103,7 +103,7 @@ public class FixtureManagerDialog : PickleWindow {
     GUI.color = RunnerStatusColors.Muted;
     Widgets.Label(
         new Rect(rect.x + 8f, rect.y + 8f, rect.width - 16f, 20f),
-        "Pickle_NoFixturesIn".Translate(suite.WritableFixturesDir));
+        "Pickle_NoFixturesIn".Translate(suite.RecordDir));
     GUI.color = Color.white;
     Text.Font = GameFont.Small;
   }
@@ -140,9 +140,12 @@ public class FixtureManagerDialog : PickleWindow {
     string where = entry.IsRecorded ? "Pickle_RecordedTip".Translate() : "Pickle_CommittedTip".Translate();
     string tip = $"{entry.FullPath}\n\n{where}";
 
-    // The copy that loses gets no row, so its path only exists here.
     if (entry.ShadowedPath != null) {
       tip += "\n\n" + "Pickle_ShadowedPathTip".Translate(entry.ShadowedPath);
+    }
+
+    if (entry.HiddenBy != null) {
+      tip += "\n\n" + "Pickle_HiddenBy".Translate(Path.GetDirectoryName(entry.HiddenBy));
     }
 
     return tip;
@@ -175,7 +178,7 @@ public class FixtureManagerDialog : PickleWindow {
     Rect saveRect = new Rect(rect.xMax - SaveButtonWidth, rect.y + 2f, SaveButtonWidth, 28f);
 
     GUI.enabled = groups.Count > 0 && Current.Game != null && !RunController.Instance.IsRunning && !FixtureCommands.IsBusy;
-    if (Widgets.ButtonText(saveRect, "Pickle_SaveFixture".Translate())) {
+    if (Controls.Button(saveRect, "Pickle_SaveFixture".Translate())) {
       Find.WindowStack.Add(new SaveFixtureDialog([.. groups.Select(g => g.Suite)], Refresh));
     }
 
@@ -230,6 +233,10 @@ public class FixtureManagerDialog : PickleWindow {
       parts.Add("Pickle_ShadowsCommitted".Translate());
     }
 
+    if (entry.HiddenBy != null) {
+      parts.Add("Pickle_HiddenBy".Translate(Path.GetDirectoryName(entry.HiddenBy)));
+    }
+
     parts.Add(FormatSize(entry.SizeBytes));
     parts.Add(entry.Modified.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
 
@@ -252,19 +259,19 @@ public class FixtureManagerDialog : PickleWindow {
 
   private void DrawActions(Rect rect, FixtureEntry entry) {
     float x = rect.xMax - ActionWidth;
-    GUI.enabled = !RunController.Instance.IsRunning && !FixtureCommands.IsBusy;
-    if (Widgets.ButtonText(new Rect(x, rect.y, ActionWidth, rect.height), "Pickle_Delete".Translate())) {
+    GUI.enabled = !entry.IsShadowed && !RunController.Instance.IsRunning && !FixtureCommands.IsBusy;
+    if (Controls.Button(new Rect(x, rect.y, ActionWidth, rect.height), "Pickle_Delete".Translate())) {
       ConfirmDelete(entry);
     }
 
     x -= ActionWidth + ActionGap;
-    if (Widgets.ButtonText(new Rect(x, rect.y, ActionWidth, rect.height), "Pickle_Rename".Translate())) {
+    if (Controls.Button(new Rect(x, rect.y, ActionWidth, rect.height), "Pickle_Rename".Translate())) {
       renamingPath = entry.FullPath;
       renameText = entry.Name;
     }
 
     x -= ActionWidth + ActionGap;
-    if (Widgets.ButtonText(new Rect(x, rect.y, ActionWidth, rect.height), "Pickle_Load".Translate())) {
+    if (Controls.Button(new Rect(x, rect.y, ActionWidth, rect.height), "Pickle_Load".Translate())) {
       Close();
       _ = LoadAsync(entry);
     }
@@ -291,7 +298,7 @@ public class FixtureManagerDialog : PickleWindow {
 
     x -= ActionWidth + ActionGap;
     GUI.enabled = problem == null;
-    if (Widgets.ButtonText(new Rect(x, actions.y, ActionWidth, actions.height), "Pickle_Rename".Translate())) {
+    if (Controls.Button(new Rect(x, actions.y, ActionWidth, actions.height), "Pickle_Rename".Translate())) {
       _ = Rename(entry, renameText.Trim());
     }
 
@@ -340,9 +347,9 @@ public class FixtureManagerDialog : PickleWindow {
 
     foreach (DiscoveredSuite suite in SuiteScanner.DiscoverSuites()) {
       List<FixtureEntry> entries = [.. FixtureCatalog
-          .Read(suite.FixturesDir, suite.WritableFixturesDir)
-          .Where(e => !e.IsShadowed)
-          .OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase)];
+          .Read(suite.FixtureDirs, suite.WritableFixturesDir)
+          .OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase)
+          .ThenBy(e => e.IsShadowed)];
       groups.Add((suite, entries));
 
       foreach (FixtureEntry entry in entries) {

@@ -73,9 +73,11 @@ public static class ScenarioFilter {
 
     string source = sourcePath.Replace('\\', '/');
     string wanted = term.Replace('\\', '/');
+    string labelled = source.Replace("/" + SuiteLayout.DirectoryName + "/Features/", "/");
 
     return string.Equals(source, wanted, StringComparison.OrdinalIgnoreCase)
         || source.EndsWith("/" + wanted, StringComparison.OrdinalIgnoreCase)
+        || labelled.EndsWith("/" + wanted, StringComparison.OrdinalIgnoreCase)
         || string.Equals(Path.GetFileName(sourcePath), term, StringComparison.OrdinalIgnoreCase)
         || string.Equals(Path.GetFileNameWithoutExtension(sourcePath), term, StringComparison.OrdinalIgnoreCase);
   }
@@ -134,7 +136,8 @@ public static class ScenarioFilter {
           .Append(" features in ")
           .Append(suite.Key)
           .Append(": ")
-          .AppendLine(string.Join(", ", suite.Select(f => Path.GetFileName(f.Plan.SourcePath ?? string.Empty))));
+          .AppendLine(string.Join(
+              ", ", suite.Select(f => f.Plan.SourcePath == null ? string.Empty : f.Suite.FeatureLabel(f.Plan.SourcePath))));
     }
 
     return message

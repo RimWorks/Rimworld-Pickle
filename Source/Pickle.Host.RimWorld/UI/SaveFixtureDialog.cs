@@ -79,9 +79,9 @@ public class SaveFixtureDialog : PickleWindow {
 
     bool canSave = Current.Game != null && validName && suites.Count > 0 && !RunController.Instance.IsRunning && !FixtureCommands.IsBusy;
     GUI.enabled = canSave;
-    if (Widgets.ButtonText(new Rect(inRect.x, y, 120f, 30f), "Pickle_Save".Translate())) {
+    if (Controls.Button(new Rect(inRect.x, y, 120f, 30f), "Pickle_Save".Translate())) {
       DiscoveredSuite suite = suites[selectedSuite];
-      string target = FixtureCatalog.PathForName(suite.WritableFixturesDir, fixtureName.Trim());
+      string target = FixtureCatalog.PathForName(suite.RecordDir, fixtureName.Trim());
       if (File.Exists(target)) {
         WindowSuppression.AddOwn(Dialog_MessageBox.CreateConfirmation($"Overwrite fixture '{fixtureName.Trim()}'?\n{target}", () => _ = SaveAndClose(true), destructive: true));
       } else {
