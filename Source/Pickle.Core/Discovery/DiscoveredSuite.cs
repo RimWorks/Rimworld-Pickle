@@ -6,8 +6,6 @@ namespace RimWorks.Pickle.Core.Discovery;
 
 /// <summary>What <see cref="SuiteProbe"/> found under the Pickle folders of one mod's load folders.</summary>
 public class DiscoveredSuite {
-  private readonly IReadOnlyDictionary<string, string> featureLabels;
-
   /// <summary>Initializes a new instance.</summary>
   /// <param name="modName">The mod the suite belongs to.</param>
   /// <param name="fixturesDir">Committed fixtures, inside the mod.</param>
@@ -16,8 +14,6 @@ public class DiscoveredSuite {
   /// <param name="fixtureFiles">Every fixture that is not shadowed by a recorded copy.</param>
   /// <param name="shadowedFixtures">Recorded fixtures that hide a committed one of the same name, one line each.</param>
   /// <param name="stepsDlls">Step assemblies found under the mod's Assemblies folder.</param>
-  /// <param name="fixtureDirs">Each load folder's fixture directory, highest priority first. Defaults to <paramref name="fixturesDir"/> alone.</param>
-  /// <param name="featureLabels">A display name per feature path. A path left out shows its file name.</param>
   public DiscoveredSuite(
       string modName,
       string fixturesDir,
@@ -25,9 +21,7 @@ public class DiscoveredSuite {
       IReadOnlyList<string> featureFiles,
       IReadOnlyList<string> fixtureFiles,
       IReadOnlyList<string> shadowedFixtures,
-      IReadOnlyList<string> stepsDlls,
-      IReadOnlyList<string>? fixtureDirs = null,
-      IReadOnlyDictionary<string, string>? featureLabels = null) {
+      IReadOnlyList<string> stepsDlls) {
     ModName = modName;
     FixturesDir = fixturesDir;
     WritableFixturesDir = writableFixturesDir;
@@ -35,8 +29,7 @@ public class DiscoveredSuite {
     FixtureFiles = fixtureFiles;
     ShadowedFixtures = shadowedFixtures;
     StepsDlls = stepsDlls;
-    FixtureDirs = fixtureDirs ?? [fixturesDir];
-    this.featureLabels = featureLabels ?? new Dictionary<string, string>();
+    FixtureDirs = [fixturesDir];
   }
 
   /// <summary>The mod this suite was discovered in.</summary>
@@ -68,13 +61,16 @@ public class DiscoveredSuite {
   /// <summary>Step assemblies found under the mod's Assemblies folder.</summary>
   public IReadOnlyList<string> StepsDlls { get; }
 
-  /// <summary>Each load folder's fixture directory, highest priority first.</summary>
-  public IReadOnlyList<string> FixtureDirs { get; }
+  /// <summary>Each load folder's fixture directory, highest priority first. <see cref="FixturesDir"/> alone
+  /// for a suite with one folder.</summary>
+  public IReadOnlyList<string> FixtureDirs { get; set; }
+
+  internal IReadOnlyDictionary<string, string> FeatureLabels { get; set; } = new Dictionary<string, string>();
 
   /// <summary>The name a log line or the runner shows for one of <see cref="FeatureFiles"/>.</summary>
   /// <param name="featurePath">A path from <see cref="FeatureFiles"/>.</param>
   /// <returns>The file name, prefixed with its load folder when that folder is not the mod root.</returns>
   public string FeatureLabel(string featurePath) {
-    return featureLabels.TryGetValue(featurePath, out string? label) ? label : Path.GetFileName(featurePath);
+    return FeatureLabels.TryGetValue(featurePath, out string? label) ? label : Path.GetFileName(featurePath);
   }
 }

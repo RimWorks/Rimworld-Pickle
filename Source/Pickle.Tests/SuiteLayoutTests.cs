@@ -19,7 +19,7 @@ public class SuiteLayoutTests {
   [Fact]
   public void RecordDir_WhenWritableIsALoadFolder_IsTheHighestPriorityFolder() {
     string[] dirs = ["/m/NoOdyssey/Pickle/Fixtures", "/m/Pickle/Fixtures"];
-    DiscoveredSuite suite = new("M", "/m/Pickle/Fixtures", "/m/Pickle/Fixtures", [], [], [], [], dirs);
+    DiscoveredSuite suite = new("M", "/m/Pickle/Fixtures", "/m/Pickle/Fixtures", [], [], [], []) { FixtureDirs = dirs };
 
     Assert.Equal("/m/NoOdyssey/Pickle/Fixtures", suite.RecordDir);
   }
@@ -27,7 +27,7 @@ public class SuiteLayoutTests {
   [Fact]
   public void RecordDir_WhenWritableIsSeparate_IsTheWritableDir() {
     string[] dirs = ["/m/Pickle/Fixtures"];
-    DiscoveredSuite suite = new("M", "/m/Pickle/Fixtures", "/data/M", [], [], [], [], dirs);
+    DiscoveredSuite suite = new("M", "/m/Pickle/Fixtures", "/data/M", [], [], [], []) { FixtureDirs = dirs };
 
     Assert.Equal("/data/M", suite.RecordDir);
   }
@@ -99,7 +99,7 @@ public class SuiteLayoutTests {
   [Fact]
   public void RecordDir_OnAWritableInstallWithNoRootPickleFolder_IsTheLoadFolderFixtures() {
     string[] dirs = ["/m/NoOdyssey/Pickle/Fixtures"];
-    DiscoveredSuite suite = new("M", "/m/Pickle/Fixtures", "/m/Pickle/Fixtures", [], [], [], [], dirs);
+    DiscoveredSuite suite = new("M", "/m/Pickle/Fixtures", "/m/Pickle/Fixtures", [], [], [], []) { FixtureDirs = dirs };
 
     Assert.Equal("/m/NoOdyssey/Pickle/Fixtures", suite.RecordDir);
   }

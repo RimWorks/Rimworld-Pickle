@@ -44,9 +44,10 @@ public static class SuiteProbe {
         featureFiles,
         fixtureFiles,
         shadowed,
-        stepsDlls,
-        fixtureDirs,
-        featureLabels);
+        stepsDlls) {
+      FixtureDirs = fixtureDirs,
+      FeatureLabels = featureLabels,
+    };
   }
 
   private static string LoadFolderPrefix(string modRoot, string loadFolder) {
