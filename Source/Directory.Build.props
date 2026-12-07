@@ -38,7 +38,7 @@
   </Target>
 
   <ItemGroup>
-    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.37.*" PrivateAssets="all" />
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.*" PrivateAssets="all" />
   </ItemGroup>
 
   <Import Project="StyleCop.props" />
