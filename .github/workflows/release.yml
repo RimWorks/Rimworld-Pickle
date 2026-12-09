@@ -173,6 +173,7 @@ jobs:
     uses: RimWorks/mod-ci/.github/workflows/publish.yml@v5
     permissions:
       contents: read
+      actions: read
     secrets: inherit
     with:
       version: ${{ needs.release.outputs.version }}
