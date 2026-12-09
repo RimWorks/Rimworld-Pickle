@@ -178,6 +178,7 @@ jobs:
     with:
       version: ${{ needs.release.outputs.version }}
       zip-artifact: release-zips
+      steam-runner: rimworld
       discord-mod-name: Pickle
       discord-workshop-id: '3791648678'
       discord-embed-color: 3498DB
