@@ -108,6 +108,7 @@ with `ctx.Set<T>()` still points at the old game and needs setting again.
 | `I spawn a {string} pawn at ({int}, {int})` | Spawns any `PawnKindDef`: an animal, a raider, or an anomaly entity |
 | `research {string} is finished` | Marks a research project complete |
 | `game speed is {word}` | Sets the speed: `paused`, `normal`, `fast`, `superfast`, `ultrafast` |
+| `the game pauses on load` | Turns on the pause on load option, so a save loaded after it starts paused. Restored after the scenario, never saved |
 
 ## Storyteller and wealth
 

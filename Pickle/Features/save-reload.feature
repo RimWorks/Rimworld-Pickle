@@ -16,6 +16,11 @@ Feature: save and reload steps
     Then the save round trips
     And "Rider" has skill "Shooting" at level 12
 
+  Scenario: a save that loads paused still hands over to the next step
+    Given the game pauses on load
+    When I save and reload
+    Then the engine is alive
+
   Scenario: a named save is kept for inspection
     Given a colonist "Named" exists
     When I save and reload as "pickle-roundtrip-named"

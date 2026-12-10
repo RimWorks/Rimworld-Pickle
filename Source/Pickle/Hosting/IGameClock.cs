@@ -1,6 +1,6 @@
 namespace RimWorks.Pickle.Hosting;
 
-/// <summary>The host's game clock, which tick waits read and watch mode unpauses.</summary>
+/// <summary>The host's game clock, which tick waits read and unpause.</summary>
 public interface IGameClock {
   /// <summary>Whether a game is running, so it has a clock to read.</summary>
   bool IsGameRunning { get; }

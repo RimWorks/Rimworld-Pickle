@@ -85,8 +85,8 @@ public class PickleDriver {
   }
 
   /// <summary>
-  /// Waits for the game clock to advance <paramref name="n"/> ticks, unpausing it first if
-  /// watch mode left it paused. Faults immediately when no game is running.
+  /// Waits for the game clock to advance <paramref name="n"/> ticks, unpausing it for as long
+  /// as the wait is pending. Faults immediately when no game is running.
   /// </summary>
   /// <param name="n">How many ticks to wait for.</param>
   /// <param name="scope">An owner that can cancel this wait early through <see cref="FaultScope"/>.</param>
@@ -96,14 +96,6 @@ public class PickleDriver {
     if (!clock.IsGameRunning) {
       return new PickleWait(new InvalidOperationException(
           "PickleDriver.WaitTicks: no game is running (Current.Game is null); this wait would never complete."));
-    }
-
-    // Watch mode waits on the game's own tick loop, and a save loads paused, so the wait
-    // would sit there until the step timed out. ForcePaused is not ours to override.
-    bool forcePaused = clock.IsForcePaused;
-    if (PickleRunMode.Current != PickleRunMode.Mode.Fast
-        && clock.IsPaused && !forcePaused) {
-      clock.SetNormalSpeed();
     }
 
     PendingWait wait = new PendingWait(PendingWaitKind.Ticks) {
@@ -278,6 +270,10 @@ public class PickleDriver {
         if (!clock.IsGameRunning) {
           fault = new InvalidOperationException("PickleDriver.WaitTicks: the game ended while waiting for ticks.");
           return true;
+        }
+
+        if (clock.Ticks < wait.TargetTicksGame && clock.IsPaused && !clock.IsForcePaused) {
+          clock.SetNormalSpeed();
         }
 
         return clock.Ticks >= wait.TargetTicksGame;

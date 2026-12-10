@@ -8,6 +8,8 @@ namespace RimWorks.Pickle.Vanilla;
 /// <summary>Setting up a map before a scenario acts on it: colonists, things, buildings, research and game speed.</summary>
 [PickleSteps]
 public class WorldSteps {
+  private bool? pauseOnLoadBeforeScenario;
+
   /// <summary>Generates a colonist under the nickname, or does nothing when one already exists. Seeded from the scenario so a rerun spawns the same pawn.</summary>
   /// <param name="ctx">The running step's context.</param>
   /// <param name="nickname">The pawn's nickname.</param>
@@ -113,6 +115,23 @@ public class WorldSteps {
     };
 
     Find.TickManager.CurTimeSpeed = timeSpeed;
+  }
+
+  /// <summary>Turns on the pause on load option for the scenario, so a save loaded after it starts paused.</summary>
+  /// <param name="ctx">The running step's context.</param>
+  [Given("the game pauses on load")]
+  public void GamePausesOnLoad(PickleContext ctx) {
+    pauseOnLoadBeforeScenario ??= Prefs.PauseOnLoad;
+    Prefs.PauseOnLoad = true;
+  }
+
+  /// <summary>Puts the pause on load option back, so one scenario's choice cannot reach the next.</summary>
+  [AfterScenario]
+  public void RestorePauseOnLoad() {
+    if (pauseOnLoadBeforeScenario is bool previous) {
+      Prefs.PauseOnLoad = previous;
+      pauseOnLoadBeforeScenario = null;
+    }
   }
 
   // map.Center is inside the mountain on plenty of maps, and a colonist standing in rock
