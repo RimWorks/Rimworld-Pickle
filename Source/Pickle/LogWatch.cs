@@ -17,7 +17,7 @@ public static class LogWatch {
   // Engine noise no mod can prevent, so a scenario must not fail on it. Wine answers the
   // multi-monitor call with a failure whose own text reads "Success".
   private static readonly string[] IgnoredErrors = ["MonitorFromWindow failed"];
-  private static readonly List<string> BootErrorStore = [];
+  private static IReadOnlyList<string> bootErrors = [];
   private static bool armed;
   private static int bootErrorTotal;
   private static long totalRecorded;
@@ -41,7 +41,7 @@ public static class LogWatch {
   public static IReadOnlyList<string> BootErrors {
     get {
       lock (Gate) {
-        return [.. BootErrorStore];
+        return bootErrors;
       }
     }
   }
@@ -186,8 +186,8 @@ public static class LogWatch {
 
       if (!everArmed) {
         bootErrorTotal++;
-        if (BootErrorStore.Count < 50) {
-          BootErrorStore.Add(message);
+        if (bootErrors.Count < 50) {
+          bootErrors = [.. bootErrors, message];
         }
       }
     }
