@@ -22,7 +22,7 @@ Pickle is a test runner for mod authors, not a mod for players.
 
 ## Install
 
-Pickle needs RimWorld 1.6 and one patching library, and either
+Pickle needs RimWorld 1.5, 1.6, or 1.7 and one patching library, and either
 [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) or
 [Concord](https://steamcommunity.com/sharedfiles/filedetails/?id=3758333473) works.
 Pickle prefers Concord when both are active and logs which one it used. When a library
