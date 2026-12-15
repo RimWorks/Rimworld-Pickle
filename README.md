@@ -9,10 +9,10 @@
 
 Pickle runs automated tests for your RimWorld mod inside the game. It reads
 [Gherkin](https://cucumber.io/docs/gherkin/) scenarios and plays them against a live
-session. Your tests click the real UI, wait on real game state, and assert against the
-running simulation. No mocks.
+session. Your tests click the real UI and wait on real game state, and they assert against
+the running simulation instead of mocks.
 
-Other RimWorld test frameworks, like RimTest Redux, run unit tests against your C# code.
+Other RimWorld test frameworks, like RimTest Redux, run unit tests against your C# code, but
 Pickle works a level up, against the live game. It catches the failures unit tests cannot
 see: a def that will not load, a conflicting patch, a job driver that stalls on tick 400.
 
@@ -22,10 +22,10 @@ Pickle is a test runner for mod authors, not a mod for players.
 
 ## Install
 
-Pickle needs RimWorld 1.6 and one patching library. Either
+Pickle needs RimWorld 1.6 and one patching library, and either
 [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) or
 [Concord](https://steamcommunity.com/sharedfiles/filedetails/?id=3758333473) works.
-Pickle prefers Concord when both are active, and logs which one it used. When a library
+Pickle prefers Concord when both are active and logs which one it used. When a library
 accepts patches that never run, as Concord does after a failed startup, Pickle falls back
 to the other one.
 
@@ -40,9 +40,9 @@ Open the runner from the debug actions menu.
 
 ### Writing steps in C#
 
-Feature files alone need no build. To write your own step definitions, reference the
+Feature files alone need no build, but writing your own step definitions takes the
 [`RimWorks.Pickle.Ref`](https://www.nuget.org/packages/RimWorks.Pickle.Ref)
-package from a steps project:
+package in a steps project:
 
 ```xml
 <PackageReference Include="RimWorks.Pickle.Ref" Version="7.*"
@@ -98,8 +98,8 @@ npm --prefix Dashboard ci && npm --prefix Dashboard run build
 dotnet build
 ```
 
-Pickle embeds the dashboard bundles as resources, so build them first. Pickle still
-builds without them, and the dashboard serves a placeholder.
+Pickle embeds the dashboard bundles as resources, so build them first. It still builds
+without them, but the dashboard then serves a placeholder.
 
 ## More modding tools from RimWorks
 

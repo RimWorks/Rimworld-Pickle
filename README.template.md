@@ -1,6 +1,6 @@
 # Pickle: RimWorld mod testing framework
 
-Write automated tests for your RimWorld mod and run them inside the game. Pickle reads Gherkin scenarios and plays them against a live session. Your tests click the real UI, wait on real game state, and check the running simulation. No mocks.
+Write automated tests for your RimWorld mod and run them inside the game. Pickle reads Gherkin scenarios and plays them against a live session, so your tests click the real UI and wait on real game state. They check the running simulation instead of mocks.
 
 ```
 Scenario: a drafted colonist waits for combat
@@ -14,15 +14,15 @@ Scenario: a drafted colonist waits for combat
 
 ## Who this is for
 
-Mod authors. Pickle adds nothing to a normal game, so there is no reason to subscribe unless you are writing or testing a mod.
+Pickle is for mod authors. It adds nothing to a normal game, so there is no reason to subscribe unless you are writing or testing a mod.
 
 ## How is this different from RimTest Redux?
 
 RimTest Redux and the other RimWorld test frameworks run unit tests. You write C# test methods and assert against your own code, which is the right tool when the thing you are checking is a function.
 
-Pickle works a level up. A scenario loads a save, drafts a real colonist, clicks a real button, waits real ticks, and asserts against the colony that came out. That catches bugs unit tests cannot see. A def that fails to load, a patch that conflicts, a job driver that stalls on tick 400.
+Pickle works a level up. A scenario loads a save, drafts a real colonist, clicks a real button, waits real ticks, and asserts against the colony that came out. It catches bugs unit tests cannot see, like a def that fails to load or a patch that conflicts. A job driver that stalls on tick 400 is another.
 
-The two fit together. Unit test your math, run Pickle against your colony.
+The two fit together, so unit test your math and run Pickle against your colony.
 
 ## How to test a RimWorld mod
 
@@ -32,17 +32,17 @@ When a step fails, Pickle pauses the game on the broken state so you can look at
 
 ## Do you need to write C#?
 
-Not to start. Feature files on their own need no build. Pickle ships steps for saves, world setup, colonist stats, surgery, thoughts, jobs, bills, zones, weapons, apparel, alerts, the camera, and the interface. Write your own step definitions in C# when you need something it does not cover.
+Not to start, because feature files on their own need no build. Pickle ships steps for saves, world setup, colonist stats, surgery, thoughts, jobs, bills, zones, weapons, apparel, alerts, the camera, and the interface. Write your own step definitions in C# when you need something it does not cover.
 
 ## Can you run it in CI?
 
 Yes. Runs go unattended and write a JUnit file, Cucumber messages, and a report page you can open straight from disk. A failed scenario turns into an annotation on the pull request instead of a line in a log nobody opens.
 
-You can also watch a run from a browser on any machine. That is the only way to watch a run with no window open.
+You can also watch a run from a browser on any machine, which is the only way to watch one with no window open.
 
 ## Requirements
 
-RimWorld 1.5, 1.6, or 1.7 and one patching library. Harmony or Concord both work. Pickle prefers Concord when you have both, and falls back to Harmony when Concord accepts patches that never run.
+You need RimWorld 1.5, 1.6, or 1.7 and one patching library, and either Harmony or Concord works. Pickle prefers Concord when you have both and falls back to Harmony when Concord accepts patches that never run.
 
 ## Getting started
 
