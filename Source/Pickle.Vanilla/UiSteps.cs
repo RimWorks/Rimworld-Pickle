@@ -195,6 +195,35 @@ public class UiSteps {
         () => $"window '{windowName}' should be closed; open windows: {DescribeOpenWindows()}");
   }
 
+  /// <summary>Asserts a window of the given type drew a label containing the text.</summary>
+  /// <param name="ctx">The scenario's context, for assertions, requirements, and waits.</param>
+  /// <param name="windowName">The window's type name.</param>
+  /// <param name="text">The text a label should contain.</param>
+  /// <returns>A task that completes when the step finishes. A failed assertion faults it.</returns>
+  [Then("window {string} shows a label containing {string}")]
+  public async Task AssertWindowShowsLabel(PickleContext ctx, string windowName, string text) {
+    await ctx.AssertEventually(
+        () => LabelsDrawnBy(windowName).Any(label => label.Contains(text)),
+        () => $"window '{windowName}' should draw a label containing '{text}'; it drew: {DescribeLabels(windowName)}");
+  }
+
+  /// <summary>Asserts a window of the given type drew labels, and none of them contains the text.</summary>
+  /// <param name="ctx">The scenario's context, for assertions, requirements, and waits.</param>
+  /// <param name="windowName">The window's type name.</param>
+  /// <param name="text">The text no label may contain.</param>
+  /// <returns>A task that completes when the step finishes. A failed assertion faults it.</returns>
+  [Then("window {string} shows no label containing {string}")]
+  public async Task AssertWindowShowsNoLabel(PickleContext ctx, string windowName, string text) {
+    await ctx.AssertEventually(
+        () => LabelsDrawnBy(windowName).Count > 0,
+        () => $"window '{windowName}' drew no label to check; open windows: {DescribeOpenWindows()}");
+
+    List<string> matching = [.. LabelsDrawnBy(windowName).Where(label => label.Contains(text))];
+    ctx.Assert(
+        matching.Count == 0,
+        matching.Count == 0 ? null : $"window '{windowName}' should draw no label containing '{text}'; it drew: {string.Join(" | ", matching)}");
+  }
+
   /// <summary>Selects a thing on the map by label, bypassing a real click.</summary>
   /// <param name="ctx">The scenario's context, for assertions, requirements, and waits.</param>
   /// <param name="label">The thing's label, or a pawn's short name.</param>
@@ -478,6 +507,17 @@ public class UiSteps {
     }
 
     return false;
+  }
+
+  private static List<string> LabelsDrawnBy(string windowName) {
+    return [.. OpenWindows()
+        .Where(w => string.Equals(w.GetType().Name, windowName, StringComparison.OrdinalIgnoreCase))
+        .SelectMany(PickleUI.LabelsDrawnBy)];
+  }
+
+  private static string DescribeLabels(string windowName) {
+    List<string> labels = LabelsDrawnBy(windowName);
+    return labels.Count == 0 ? Nothing : string.Join(" | ", labels);
   }
 
   private static string DescribeOpenWindows() {

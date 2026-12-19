@@ -592,6 +592,8 @@ into a tile, so Pickle scans the grid for the closest one.
 | `the interface scale is {int} percent` | Sets `Prefs.UIScale` the way the Options page does: clears the measured label widths, lets the GUI space follow, and lays the open windows out again. Restored after the scenario, never saved. A click at a scale other than 100 is the only one that exercises the tag store's conversion |
 | `window {string} is open` | Checks a window type is open |
 | `window {string} is closed` | Checks a window type is closed |
+| `window {string} shows a label containing {string}` | Waits for a window of that type to draw a `Widgets.Label` whose text contains the text |
+| `window {string} shows no label containing {string}` | Waits for a window of that type to draw a label. Then checks that no label from that frame contains the text |
 | `the inspect pane shows {string}` | Checks the selected thing's label |
 | `I open the {string} inspect tab` | Opens an inspect tab on the selected thing. Names the tab by its type name or its label key |
 | `the {string} inspect tab is open` | Checks which inspect tab the pane has open |
@@ -607,8 +609,10 @@ into a tile, so Pickle scans the grid for the closest one.
 
 No step here moves the real pointer, so none need a display or a focused window. The click
 and hover steps make the widget at the target rect report the event itself, which covers
-anything built on `Widgets.ButtonInvisible`. A widget that does its own `Event.current` hit
-test is out of reach, and the step fails naming the rect it resolved. `I press key` goes
+anything built on `Widgets.ButtonInvisible` or `Widgets.ButtonInvisibleDraggable`. The second
+one is how `Widgets.CheckboxLabeled` toggles, so a click in the full rect of a checkbox ticks
+or clears it. A widget that does its own `Event.current` hit test is out of reach, and the step
+fails naming the rect it resolved. `I press key` goes
 into the game's `OnGUI` pass, so code polling `Input.GetKeyDown` never sees it.
 See [running tests](running.md).
 
@@ -669,3 +673,9 @@ When I click button keyed "Research"
 
 The key is the one the drawing code translates, vanilla's own or your mod's. When no
 translation is loaded for it the step fails and names the active language.
+
+Pickle also records the text of every string `Widgets.Label` a window draws. That covers the
+`TaggedString`, `LabelFit`, and `LabelEllipses` forms and the labels of buttons and checkboxes,
+but not a label drawn from a `GUIContent`. The label steps read it, and a step of your own can call
+`PickleUI.LabelsDrawnBy(window)` for the list one window drew in the last frame. Only what
+drew in that frame is there, so the labels of a tab the window is not showing are not in it.

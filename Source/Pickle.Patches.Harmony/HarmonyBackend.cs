@@ -54,6 +54,21 @@ public class HarmonyBackend : IPatchBackend {
     }
   }
 
+  /// <summary>Postfix on <see cref="Widgets.ButtonInvisibleDraggable"/> that reports a click a step asked for as a press.</summary>
+  /// <param name="butRect">The rect the button was drawn in.</param>
+  /// <param name="__result">The button's own answer, raised from idle to pressed for a requested click.</param>
+  public static void ButtonInvisibleDraggablePostfix(Rect butRect, ref Widgets.DraggableResult __result) {
+    if (__result == Widgets.DraggableResult.Idle && PickleHooks.ShouldReportClick(butRect)) {
+      __result = Widgets.DraggableResult.Pressed;
+    }
+  }
+
+  /// <summary>Postfix on <c>Widgets.Label</c> that lets Pickle record the text for the window drawing it.</summary>
+  /// <param name="label">The label's text.</param>
+  public static void LabelPostfix(string label) {
+    PickleHooks.AfterLabel(label);
+  }
+
   /// <summary>Postfix on <see cref="Mouse.IsOver"/> that reports the pointer over a hovered rect.</summary>
   /// <param name="rect">The rect being tested.</param>
   /// <param name="__result">Whether the real pointer is over it, raised to <c>true</c> for a hover step.</param>
@@ -127,6 +142,14 @@ public class HarmonyBackend : IPatchBackend {
     harmony.Patch(
         typeof(Widgets).GetMethod(nameof(Widgets.ButtonInvisible)),
         postfix: Handler(nameof(ButtonInvisiblePostfix)));
+
+    harmony.Patch(
+        typeof(Widgets).GetMethod(nameof(Widgets.ButtonInvisibleDraggable), [typeof(Rect), typeof(bool)]),
+        postfix: Handler(nameof(ButtonInvisibleDraggablePostfix)));
+
+    harmony.Patch(
+        typeof(Widgets).GetMethod(nameof(Widgets.Label), [typeof(Rect), typeof(string)]),
+        postfix: Handler(nameof(LabelPostfix)));
 
     harmony.Patch(
         typeof(Mouse).GetMethod(nameof(Mouse.IsOver)),

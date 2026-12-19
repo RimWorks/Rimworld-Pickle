@@ -26,7 +26,7 @@ internal sealed class GameInput : IGameInput {
       InteractionRequest.Clear();
       throw new InvalidOperationException(
           $"tag '{tag}' resolved to {rect} but no button there took the click; "
-          + "the element has to route through Widgets.ButtonInvisible for a click step to reach it");
+          + "the element has to route through Widgets.ButtonInvisible or Widgets.ButtonInvisibleDraggable for a click step to reach it");
     }
 
     await PickleDriver.Instance.WaitFrames(2, scope);

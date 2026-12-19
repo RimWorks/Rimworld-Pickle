@@ -43,6 +43,12 @@ public static class PickleHooks {
     WidgetCapture.AfterButtonText(rect, label);
   }
 
+  /// <summary>Runs after a label draws, letting <see cref="LabelStore"/> record its text for the window drawing it.</summary>
+  /// <param name="label">The label's text.</param>
+  public static void AfterLabel(string label) {
+    WidgetCapture.AfterLabel(label);
+  }
+
   /// <summary>Whether a button at this rect should report a click, because a step asked for one.</summary>
   /// <param name="rect">The rect the button occupies.</param>
   /// <returns><c>true</c> to make the button report that it was clicked.</returns>

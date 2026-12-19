@@ -56,6 +56,21 @@ public class ConcordBackend : IPatchBackend {
     }
   }
 
+  /// <summary>Tail injection on <see cref="Widgets.ButtonInvisibleDraggable"/> that reports a click a step asked for as a press.</summary>
+  /// <param name="butRect">The rect the button was drawn in.</param>
+  /// <param name="control">Carries the button's own answer, raised from idle to pressed for a requested click.</param>
+  public static void AfterButtonInvisibleDraggable(Rect butRect, ControlHandle<Widgets.DraggableResult> control) {
+    if (control.ReturnValue == Widgets.DraggableResult.Idle && PickleHooks.ShouldReportClick(butRect)) {
+      control.ReturnValue = Widgets.DraggableResult.Pressed;
+    }
+  }
+
+  /// <summary>Tail injection on <c>Widgets.Label</c> that lets Pickle record the text for the window drawing it.</summary>
+  /// <param name="label">The label's text.</param>
+  public static void AfterLabel(string label) {
+    PickleHooks.AfterLabel(label);
+  }
+
   /// <summary>Tail injection on <see cref="Mouse.IsOver"/> that reports the pointer over a hovered rect.</summary>
   /// <param name="rect">The rect being tested.</param>
   /// <param name="control">Carries whether the real pointer is over it, raised to <c>true</c> for a hover step.</param>
@@ -141,6 +156,16 @@ public class ConcordBackend : IPatchBackend {
     Patcher.Patch(
         typeof(Widgets).GetMethod(nameof(Widgets.ButtonInvisible))!,
         Injection(nameof(AfterButtonInvisible)),
+        At.Tail);
+
+    Patcher.Patch(
+        typeof(Widgets).GetMethod(nameof(Widgets.ButtonInvisibleDraggable), [typeof(Rect), typeof(bool)])!,
+        Injection(nameof(AfterButtonInvisibleDraggable)),
+        At.Tail);
+
+    Patcher.Patch(
+        typeof(Widgets).GetMethod(nameof(Widgets.Label), [typeof(Rect), typeof(string)])!,
+        Injection(nameof(AfterLabel)),
         At.Tail);
 
     Patcher.Patch(

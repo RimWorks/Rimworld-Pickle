@@ -56,6 +56,7 @@ internal sealed class FramePump : MonoBehaviour {
 
     PickleDriver.Instance.Update();
     TagStore.BeginFrame();
+    LabelStore.BeginFrame();
   }
 #pragma warning restore S2325
 }
