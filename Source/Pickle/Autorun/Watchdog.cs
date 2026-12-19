@@ -18,6 +18,7 @@ public static class Watchdog {
   private static string? logPath;
   private static string? reportDir;
   private static int scenarioTimeoutSeconds;
+  private static float currentScenarioTimeoutSeconds;
   private static int runTimeoutMinutes;
   private static DateTime runDeadlineUtc;
   private static int tripped;
@@ -31,7 +32,7 @@ public static class Watchdog {
 
   // Catches hangs between scenarios, where the in-scenario branch sees nothing in
   // flight. Floored above the scenario timeout so a slow fixture load cannot trip it.
-  private static int IdleTimeoutSeconds => Math.Max(scenarioTimeoutSeconds, 60);
+  private static float IdleTimeoutSeconds => Math.Max(currentScenarioTimeoutSeconds, 60);
 
   /// <summary>Arms the watchdog and starts its polling timer. Call once, before the run begins.</summary>
   /// <param name="scenarioTimeoutSeconds">Seconds a single scenario gets before the run is killed.</param>
@@ -40,6 +41,7 @@ public static class Watchdog {
   /// <param name="logPath">File to append the trip message to, since Verse.Log is off limits here.</param>
   public static void Start(int scenarioTimeoutSeconds, int runTimeoutMinutes, string reportDir, string? logPath) {
     Watchdog.scenarioTimeoutSeconds = scenarioTimeoutSeconds;
+    currentScenarioTimeoutSeconds = scenarioTimeoutSeconds;
     Watchdog.runTimeoutMinutes = runTimeoutMinutes;
     Watchdog.reportDir = reportDir;
     Watchdog.logPath = logPath;
@@ -63,10 +65,12 @@ public static class Watchdog {
   /// <summary>Marks a scenario as started, so timeouts and trip messages can name it.</summary>
   /// <param name="featureName">The feature the scenario belongs to.</param>
   /// <param name="scenarioName">The scenario's own name.</param>
-  public static void BeginScenario(string featureName, string scenarioName) {
+  /// <param name="timeoutSeconds">The scenario's own <c>@timeout:</c> seconds, or <c>null</c> to use the run default.</param>
+  public static void BeginScenario(string featureName, string scenarioName, float? timeoutSeconds = null) {
     lock (StateLock) {
       currentFeature = featureName;
       currentScenario = scenarioName;
+      currentScenarioTimeoutSeconds = timeoutSeconds ?? scenarioTimeoutSeconds;
       scenarioStartUtc = DateTime.UtcNow;
       lastStep = null;
       lastActivityUtc = DateTime.UtcNow;
@@ -78,6 +82,7 @@ public static class Watchdog {
     lock (StateLock) {
       currentFeature = null;
       currentScenario = null;
+      currentScenarioTimeoutSeconds = scenarioTimeoutSeconds;
       lastStep = null;
       lastActivityUtc = DateTime.UtcNow;
     }
@@ -111,6 +116,8 @@ public static class Watchdog {
     string? step;
     DateTime scenarioStart;
     DateTime lastActivity;
+    float scenarioTimeout;
+    float idleTimeout;
     ScenarioResult? lastFinished;
     lock (StateLock) {
       feature = currentFeature;
@@ -118,6 +125,8 @@ public static class Watchdog {
       step = lastStep;
       scenarioStart = scenarioStartUtc;
       lastActivity = lastActivityUtc;
+      scenarioTimeout = currentScenarioTimeoutSeconds;
+      idleTimeout = IdleTimeoutSeconds;
       lastFinished = lastProgress.Count > 0 ? lastProgress[lastProgress.Count - 1] : null;
     }
 
@@ -132,18 +141,17 @@ public static class Watchdog {
       return;
     }
 
-    if (scenario != null && (now - scenarioStart).TotalSeconds >= scenarioTimeoutSeconds) {
+    if (scenario != null && (now - scenarioStart).TotalSeconds >= scenarioTimeout) {
       string stepPart = step != null ? $", last step: '{step}'" : ", no step started yet";
-      Trip($"pickle: watchdog tripped after {scenarioTimeoutSeconds}s in scenario '{scenario}' (feature '{feature}'){stepPart}");
+      Trip($"pickle: watchdog tripped after {scenarioTimeout}s in scenario '{scenario}' (feature '{feature}'){stepPart}");
       return;
     }
 
-    int idleTimeoutSeconds = IdleTimeoutSeconds;
-    if ((now - lastActivity).TotalSeconds >= idleTimeoutSeconds) {
+    if ((now - lastActivity).TotalSeconds >= idleTimeout) {
       string where = lastFinished != null
           ? $"last scenario '{lastFinished.ScenarioName}' (feature '{lastFinished.FeatureName}') finished, next not started"
           : "suite discovery/setup, no scenario started yet";
-      Trip($"pickle: watchdog tripped after {idleTimeoutSeconds}s idle - {where}");
+      Trip($"pickle: watchdog tripped after {idleTimeout}s idle - {where}");
     }
   }
 

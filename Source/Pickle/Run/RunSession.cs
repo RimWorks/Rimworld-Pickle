@@ -342,6 +342,15 @@ public class RunSession {
     return HostRegistry.Get<ISaveGames>().SaveAndReload(saveName, keepSave: true, ctx.WaitScope);
   }
 
+  private static float? TimeoutFromTag(TagSet tags) {
+    string? timeoutTag = tags.FirstOrDefault(t => t.StartsWith("@timeout:"));
+    if (timeoutTag != null && float.TryParse(timeoutTag.Substring(9), out float parsedTimeout)) {
+      return parsedTimeout;
+    }
+
+    return null;
+  }
+
   private static async Task RoundTripStep(PickleContext ctx) {
     long mark = LogWatch.Mark;
     await HostRegistry.Get<ISaveGames>().SaveAndReload(RoundTripSaveName, keepSave: false, ctx.WaitScope);
@@ -380,7 +389,7 @@ public class RunSession {
 
   private async Task<ScenarioResult> RunScenario(ScenarioPlan scenario, string featureName, string? sourcePath, int scenarioIndex) {
     Stopwatch scenarioTimer = Stopwatch.StartNew();
-    Watchdog.BeginScenario(featureName, scenario.Name);
+    Watchdog.BeginScenario(featureName, scenario.Name, TimeoutFromTag(scenario.Tags));
     PickleContext ctx = new PickleContext();
     currentScenarioTags = scenario.Tags;
     CurrentScenarioName = scenario.Name;
@@ -862,12 +871,7 @@ public class RunSession {
       return definition.TimeoutSeconds.Value;
     }
 
-    string? timeoutTag = currentScenarioTags.FirstOrDefault(t => t.StartsWith("@timeout:"));
-    if (timeoutTag != null && float.TryParse(timeoutTag.Substring(9), out float parsedTimeout)) {
-      return parsedTimeout;
-    }
-
-    return 5f;
+    return TimeoutFromTag(currentScenarioTags) ?? 5f;
   }
 
   // An error logged mid-scenario ends it the same way a failed assertion does: capture

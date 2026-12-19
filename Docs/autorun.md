@@ -17,7 +17,7 @@ exits.
 | `-pickle-mode=fast\|watch` | How wait steps spend time. Defaults to `fast` |
 | `-pickle-include-wip` | Include scenarios tagged `@wip` |
 | `-pickle-seed=N` | Set the run seed. Pickle logs the seed it used |
-| `-pickle-scenario-timeout=N` | Fail a scenario after N seconds |
+| `-pickle-scenario-timeout=N` | Fail a scenario after N seconds. A scenario's `@timeout:N` tag beats it |
 | `-pickle-retry=N` | Give a failed scenario N more attempts. See [flaky scenarios](#flaky-scenarios) |
 | `-pickle-set-name=NAME` | Label this run's reports. See [mod sets](#mod-sets) |
 | `-pickle-run-timeout=N` | Stop the run after N minutes |
